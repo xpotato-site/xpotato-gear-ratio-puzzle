@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>歯車比パズル｜Xpotato Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="puzzle.css">
+  <script src="model.js" defer></script>
+  <script src="diagram.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="m10 2-.7 2.4-1.7.7-2.2-1.2-2.7 3.2 1.6 1.8-.5 1.9L1.5 12l.8 4 2.6.2 1.2 1.5-.3 2.6 3.9 1.4 1.5-2.1 1.8-.1 1.8 1.9 3.7-2-.7-2.4 1-1.7 2.5-.6.2-4.1-2.4-.9-.7-1.8 1.3-2.1-3.2-2.6-2.1 1.4-1.8-.4L13.8 2Z"/><circle cx="11.9" cy="11.9" r="3.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h7m5 0h6M3 12h11m5 0h2M3 18h3m5 0h10"/><circle cx="12.5" cy="6" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-axis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-11v1"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><rect width="36" height="36" rx="9" class="brand-tile"/><path fill="#fff" fill-rule="evenodd" d="m15.2 5 5.3.1.8 3.2 2.5 1.3 3.1-.9 2.6 4.5-2.3 2.4v3l2.3 2.4-2.6 4.5-3.1-.9-2.5 1.4-.8 3.1h-5.3l-.8-3.1-2.5-1.4-3.1.9-2.6-4.5 2.3-2.4v-3l-2.3-2.4 2.6-4.5 3.1.9 2.5-1.3Zm2.6 7.8a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Z"/></svg>
+        <span>Xpotato <b>Lab</b></span>
+      </div>
+      <span class="local-state"><span aria-hidden="true"></span>ローカル版</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>歯車比パズル</h1>
+        <p>歯数とつなぎ方を選んで、出力の速さと向きを目標に合わせよう。</p>
+      </div>
+      <div class="progress-widget">
+        <div><span>クリアした課題</span><strong id="progress-text">0 <small>/ 3</small></strong></div>
+        <div class="progress-bars" id="progress-bars" aria-hidden="true"></div>
+      </div>
+    </div>
+    <noscript>遊ぶにはブラウザで JavaScript を有効にしてください。</noscript>
+    <nav id="puzzle-list" class="puzzle-list" aria-label="課題を選ぶ"></nav>
+    <div class="workspace">
+      <section class="board-card" aria-labelledby="board-heading">
+        <div class="card-heading">
+          <h2 id="board-heading"><svg class="icon" aria-hidden="true"><use href="#i-axis"/></svg>配置プレビュー</h2>
+          <span class="drawing-tag">模式図</span>
+        </div>
+        <div class="blueprint">
+          <div class="plot-caption"><i aria-hidden="true"></i>正面図</div>
+          <svg id="gear-train" viewBox="0 0 620 292" role="img" aria-labelledby="train-description"></svg>
+          <span class="plot-layout" id="plot-layout" aria-hidden="true"></span>
+        </div>
+        <p id="train-description" class="sr-only"></p>
+        <div class="board-legend" aria-hidden="true" id="board-legend"></div>
+        <p class="convention"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>すべての軸を同じ側から見ます。入力は時計回りです。</span></p>
+      </section>
+      <section class="settings-card" aria-labelledby="settings-heading">
+        <div class="card-heading">
+          <h2 id="settings-heading"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>歯車の設定</h2>
+        </div>
+        <div class="settings-body">
+          <div class="target" data-target="output">
+            <h3><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>目標の出力</h3>
+            <p><span id="target-speed"></span><i aria-hidden="true"></i><strong id="target-direction"></strong></p>
+          </div>
+          <fieldset id="input-options"><legend><i class="role-dot input" aria-hidden="true"></i>入力の歯数</legend><div class="choices"></div></fieldset>
+          <fieldset id="output-options"><legend><i class="role-dot output" aria-hidden="true"></i>出力の歯数</legend><div class="choices"></div></fieldset>
+          <fieldset id="layout-options"><legend>つなぎ方</legend><div class="choices"></div></fieldset>
+          <div class="actions">
+            <button id="check" type="button" class="primary"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>判定する</button>
+            <button id="reset" type="button" class="reset" aria-label="この課題の設定をリセット"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>リセット</button>
+          </div>
+          <div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+          <details id="hint" hidden><summary>考え方を見る</summary><p id="hint-text"></p></details>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="shell footer"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg><span>Xpotato Lab</span><span class="footer-rule"></span><span>歯車比パズル</span></footer>
+</body>
+</html>
